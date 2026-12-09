@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Restaurant Service — waiter-call slice (demo harness)</title>
+<style>
+  :root { --cream:#f6f1e7; --forest:#1f3d2b; --clay:#b5553d; --ink:#2a2a28; --line:#e0d8c7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background:var(--cream); color:var(--ink); }
+  header { background:var(--forest); color:#fff; padding:14px 20px; }
+  header h1 { margin:0; font-size:16px; font-weight:600; }
+  header small { opacity:.8; }
+  .wrap { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:20px; max-width:1000px; margin:0 auto; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .panel h2 { margin:0 0 12px; font-size:14px; letter-spacing:.02em; text-transform:uppercase; color:var(--forest); }
+  input, button { font:inherit; }
+  input { padding:9px 11px; border:1px solid var(--line); border-radius:8px; width:120px; }
+  button { padding:9px 14px; border:0; border-radius:8px; background:var(--forest); color:#fff; cursor:pointer; }
+  button.accept { background:var(--clay); }
+  button:disabled { opacity:.45; cursor:default; }
+  .row { display:flex; gap:8px; align-items:center; margin-bottom:12px; }
+  .call { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+  .call.accepted { background:#eef3ec; border-color:#cfe0c8; }
+  .call .meta { font-size:13px; }
+  .call .tag { font-size:11px; color:#6b6b63; }
+  .badge { font-size:12px; color:var(--forest); font-weight:600; }
+  .status { font-size:12px; margin-top:8px; }
+  .status.ok { color:var(--forest); }
+  .status.err { color:var(--clay); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#bbb; margin-right:6px; }
+  .dot.live { background:#3a9d5d; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Restaurant Service — waiter-call slice</h1>
+  <small>venue: <code id="venue">demo-venue</code> · demo harness (real Next.js client comes next)</small>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <h2>📱 Customer (a table)</h2>
+    <div class="row">
+      <input id="table" value="T1" />
+      <button id="call">Call waiter</button>
+    </div>
+    <div id="custStatus" class="status"></div>
+    <p class="tag">Tap once per table. Your call appears on the waiter screen instantly (SSE).</p>
+  </section>
+
+  <section class="panel">
+    <h2><span class="dot" id="live"></span>🧑‍🍳 Waiter screen</h2>
+    <div class="row">
+      <label class="tag">name&nbsp;</label><input id="waiter" value="Ama" />
+    </div>
+    <div id="calls"></div>
+    <div id="emptyMsg" class="tag">No waiting calls.</div>
+  </section>
+</div>
+
+<script>
+const API = "http://localhost:8080";
+const VENUE = "demo-venue";
+const callsEl = document.getElementById("calls");
+const emptyMsg = document.getElementById("emptyMsg");
+const liveDot = document.getElementById("live");
+
+function setCustStatus(msg, ok) {
+  const el = document.getElementById("custStatus");
+  el.textContent = msg;
+  el.className = "status " + (ok ? "ok" : "err");
+}
+
+function refreshEmpty() {
+  emptyMsg.style.display = callsEl.children.length ? "none" : "block";
+}
+
+function cardId(id) { return "call-" + id; }
+
+function upsertCall(call) {
+  let el = document.getElementById(cardId(call.id));
+  if (!el) {
+    el = document.createElement("div");
+    el.id = cardId(call.id);
+    el.className = "call";
+    callsEl.prepend(el);
+  }
+  const accepted = call.status === "accepted";
+  el.className = "call" + (accepted ? " accepted" : "");
+  el.innerHTML = `
+    <div class="meta"><strong>Table ${call.tableLabel}</strong>
+      <div class="tag">${accepted ? "accepted by " + (call.acceptedBy || "?") : "waiting…"}</div>
+    </div>`;
+  if (accepted) {
+    const b = document.createElement("span");
+    b.className = "badge";
+    b.textContent = "✓ claimed";
+    el.appendChild(b);
+  } else {
+    const btn = document.createElement("button");
+    btn.className = "accept";
+    btn.textContent = "Accept";
+    btn.onclick = () => accept(call.id, btn);
+    el.appendChild(btn);
+  }
+  refreshEmpty();
+}
+
+async function accept(id, btn) {
+  btn.disabled = true;
+  const waiter = document.getElementById("waiter").value || "waiter";
+  const res = await fetch(`${API}/v1/venues/${VENUE}/calls/${id}:accept`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ waiter_name: waiter }),
+  });
+  if (res.status === 412 || res.status === 400) {
+    btn.textContent = "already taken";
+    return;
+  }
+  // success → the SSE call.accepted event updates the card for everyone.
+}
+
+document.getElementById("call").onclick = async () => {
+  const table = document.getElementById("table").value || "T?";
+  setCustStatus("calling…", true);
+  try {
+    const res = await fetch(`${API}/v1/venues/${VENUE}/calls`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ table_label: table }),
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    setCustStatus("waiter notified ✓", true);
+  } catch (e) {
+    setCustStatus("failed: " + e.message, false);
+  }
+};
+
+async function loadActive() {
+  const res = await fetch(`${API}/v1/venues/${VENUE}/calls`);
+  const data = await res.json();
+  (data.calls || []).forEach(upsertCall);
+  refreshEmpty();
+}
+
+function connect() {
+  const es = new EventSource(`${API}/v1/events?venue=${VENUE}`);
+  es.onopen = () => liveDot.classList.add("live");
+  es.onerror = () => liveDot.classList.remove("live");
+  es.onmessage = (ev) => {
+    try {
+      const { call } = JSON.parse(ev.data);
+      if (call) upsertCall(call);
+    } catch {}
+  };
+}
+
+loadActive();
+connect();
+</script>
+</body>
+</html>

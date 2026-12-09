@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Restaurant Service — Design Foundation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* surfaces */
+    --bg: 247 243 236;        /* #F7F3EC cream */
+    --surface: 255 253 249;   /* #FFFDF9 */
+    --surface-2: 241 235 224; /* #F1EBE0 */
+    /* ink / text */
+    --ink: 28 26 23;          /* #1C1A17 */
+    --ink-soft: 92 86 78;     /* #5C564E */
+    --line: 230 223 210;      /* #E6DFD2 */
+    /* brand */
+    --forest: 31 61 43;       /* #1F3D2B */
+    --forest-deep: 22 45 31;  /* #162D1F */
+    --forest-soft: 232 238 232;
+    --clay: 181 85 61;        /* #B5553D */
+    --clay-soft: 244 227 220;
+    /* status */
+    --success: 47 138 82;     /* #2F8A52 */
+    --warning: 183 130 36;    /* #B78224 */
+    --danger: 176 54 44;      /* #B0362C */
+
+    --ring: 31 61 43;
+    --radius: 12px;
+
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+    --shadow-sm: 0 1px 2px rgb(28 26 23 / .05);
+    --shadow: 0 4px 14px -4px rgb(28 26 23 / .10);
+    --shadow-md: 0 14px 34px -10px rgb(28 26 23 / .16), 0 4px 10px -6px rgb(28 26 23 / .08);
+  }
+  .dark {
+    --bg: 18 20 18;
+    --surface: 25 28 25;
+    --surface-2: 32 36 32;
+    --ink: 240 237 230;
+    --ink-soft: 165 161 152;
+    --line: 46 52 46;
+    --forest: 104 178 130;    /* lighter green reads on dark */
+    --forest-deep: 70 130 95;
+    --forest-soft: 28 40 32;
+    --clay: 212 124 100;
+    --clay-soft: 48 32 26;
+    --success: 92 196 130;
+    --warning: 220 173 78;
+    --danger: 227 112 98;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / .4);
+    --shadow: 0 4px 14px -4px rgb(0 0 0 / .5);
+    --shadow-md: 0 16px 36px -10px rgb(0 0 0 / .6);
+  }
+
+  * { box-sizing: border-box; }
+  html { font-size: 106.25%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+  body {
+    margin: 0;
+    background: rgb(var(--bg));
+    color: rgb(var(--ink));
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 48px 28px 96px; }
+
+  /* type */
+  .eyebrow { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--ink-soft)); }
+  h1,h2,h3,h4 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; margin: 0; color: rgb(var(--ink)); }
+  .hero { font-size: 3.25rem; line-height: 1.02; font-weight: 600; letter-spacing: -0.02em; }
+  .hero em { font-style: italic; font-weight: 500; color: rgb(var(--forest)); }
+  h1 { font-size: 2.25rem; line-height: 1.08; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.15rem; }
+  p { margin: 0; color: rgb(var(--ink-soft)); }
+  .lead { font-size: 1.0625rem; color: rgb(var(--ink-soft)); max-width: 56ch; }
+  .data { font-family: var(--font-mono); }
+
+  .section { margin-top: 64px; }
+  .section > .eyebrow { display: block; margin-bottom: 16px; }
+  .rule { height: 1px; background: rgb(var(--line)); border: 0; margin: 0 0 28px; }
+
+  .grid { display: grid; gap: 16px; }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 720px) { .cols-2, .cols-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: rgb(var(--surface));
+    border: 1px solid rgb(var(--line));
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* specimen rows */
+  .specimen { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px dashed rgb(var(--line)); }
+  .specimen:last-child { border-bottom: 0; }
+  .specimen .tag { font-family: var(--font-mono); font-size: .6875rem; color: rgb(var(--ink-soft)); white-space: nowrap; }
+
+  /* swatches */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .sw { border: 1px solid rgb(var(--line)); border-radius: 10px; overflow: hidden; background: rgb(var(--surface)); }
+  .sw .chip { height: 60px; }
+  .sw .meta { padding: 8px 10px; }
+  .sw .name { font-size: .8125rem; font-weight: 500; }
+  .sw .hex { font-family: var(--font-mono); font-size: .6875rem; color: rgb(var(--ink-soft)); }
+
+  /* buttons */
+  .btn { font-family: var(--font-sans); font-size: .9rem; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; transition: .15s ease; }
+  .btn svg { width: 16px; height: 16px; }
+  .btn-primary { background: rgb(var(--forest)); color: rgb(var(--surface)); }
+  .btn-primary:hover { background: rgb(var(--forest-deep)); }
+  .btn-accent { background: rgb(var(--clay)); color: #fff; }
+  .btn-ghost { background: transparent; color: rgb(var(--ink)); border-color: rgb(var(--line)); }
+  .btn-ghost:hover { background: rgb(var(--surface-2)); }
+  .btn:disabled { opacity: .45; cursor: default; }
+
+  .icons { display: flex; flex-wrap: wrap; gap: 14px; }
+  .icons .ic { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgb(var(--line)); border-radius: 10px; background: rgb(var(--surface)); color: rgb(var(--ink)); }
+  .icons .ic svg { width: 20px; height: 20px; }
+
+  /* call cards (the real app element, done right) */
+  .call { display: flex; align-items: center; gap: 14px; padding: 16px; border: 1px solid rgb(var(--line)); border-radius: var(--radius); background: rgb(var(--surface)); box-shadow: var(--shadow-sm); }
+  .call + .call { margin-top: 12px; }
+  .call .tnum { width: 48px; height: 48px; border-radius: 10px; display: grid; place-items: center; font-family: var(--font-mono); font-weight: 600; font-size: .95rem; flex: none; }
+  .call.waiting .tnum { background: rgb(var(--clay-soft)); color: rgb(var(--clay)); }
+  .call.accepted .tnum { background: rgb(var(--forest-soft)); color: rgb(var(--forest)); }
+  .call .body { flex: 1; min-width: 0; }
+  .call .title { font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+  .call .sub { font-size: .8125rem; color: rgb(var(--ink-soft)); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+  .call .sub svg { width: 13px; height: 13px; }
+  .pill { font-family: var(--font-mono); font-size: .625rem; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+  .pill.wait { background: rgb(var(--warning) / .14); color: rgb(var(--warning)); }
+  .pill.ok { background: rgb(var(--success) / .14); color: rgb(var(--success)); }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; }
+  .wordmark { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  .wordmark .dot { width: 10px; height: 10px; border-radius: 3px; background: rgb(var(--forest)); display: inline-block; }
+  .toggle { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; border: 1px solid rgb(var(--line)); background: rgb(var(--surface)); color: rgb(var(--ink)); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+  .note { font-size: .8125rem; color: rgb(var(--ink-soft)); margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="wordmark"><span class="dot"></span> Restaurant&nbsp;Service</div>
+    <button class="toggle" id="themeToggle">◐ Dark</button>
+  </div>
+
+  <div class="section" style="margin-top:40px;">
+    <span class="eyebrow">Design foundation · v0</span>
+    <h1 class="hero" style="margin-top:14px;">Service that feels<br><em>unhurried &amp; precise.</em></h1>
+    <p class="lead" style="margin-top:18px;">The operational calm of a well-run dining room, in software. A warm, editorial identity for guests; dense, legible clarity for the floor and the pass.</p>
+  </div>
+
+  <!-- TYPOGRAPHY -->
+  <div class="section">
+    <span class="eyebrow">Typography</span>
+    <hr class="rule" />
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="specimen"><span style="font-family:var(--font-display); font-size:2rem; font-weight:600;">Table seven</span><span class="tag">Fraunces · Display</span></div>
+        <div class="specimen"><span style="font-family:var(--font-display); font-style:italic; font-size:1.5rem; color:rgb(var(--forest));">ready in two minutes</span><span class="tag">Fraunces Italic</span></div>
+        <div class="specimen"><span style="font-family:var(--font-sans); font-size:1rem;">Accept call · assign section</span><span class="tag">Space Grotesk · UI</span></div>
+        <div class="specimen"><span style="font-family:var(--font-sans); font-size:.8125rem; color:rgb(var(--ink-soft));">A call broadens to the floor after 30s</span><span class="tag">Space Grotesk · small</span></div>
+        <div class="specimen"><span class="data" style="font-size:1rem;">#A4F2 · 14:07 · 2m12s</span><span class="tag">JetBrains Mono · data</span></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Scale &amp; usage</div>
+        <table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:.82rem;">
+          <tr style="border-bottom:1px solid rgb(var(--line));"><td style="padding:8px 0;">Display / headings</td><td class="data" style="text-align:right; color:rgb(var(--ink-soft));">Fraunces 500–600</td></tr>
+          <tr style="border-bottom:1px solid rgb(var(--line));"><td style="padding:8px 0;">UI, body, buttons</td><td class="data" style="text-align:right; color:rgb(var(--ink-soft));">Space Grotesk 400–600</td></tr>
+          <tr style="border-bottom:1px solid rgb(var(--line));"><td style="padding:8px 0;">IDs, times, amounts</td><td class="data" style="text-align:right; color:rgb(var(--ink-soft));">JetBrains Mono 500</td></tr>
+          <tr><td style="padding:8px 0;">Eyebrows / labels</td><td class="data" style="text-align:right; color:rgb(var(--ink-soft));">Mono · 0.14em · upper</td></tr>
+        </table>
+        <p class="note">Base 17px (106.25%), optical legibility on, tight display tracking (−0.02em). Deliberately not a system-default stack.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLOR -->
+  <div class="section">
+    <span class="eyebrow">Color</span>
+    <hr class="rule" />
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:rgb(var(--bg));"></div><div class="meta"><div class="name">Cream — base</div><div class="hex">#F7F3EC</div></div></div>
+      <div class="sw"><div class="chip" style="background:rgb(var(--surface)); border-bottom:1px solid rgb(var(--line));"></div><div class="meta"><div class="name">Surface — card</div><div class="hex">#FFFDF9</div></div></div>
+      <div class="sw"><div class="chip" style="background:rgb(var(--ink));"></div><div class="meta"><div class="name">Ink</div><div class="hex">#1C1A17</div></div></div>
+      <div class="sw"><div class="chip" style="background:rgb(var(--forest));"></div><div class="meta"><div class="name">Forest — primary</div><div class="hex">#1F3D2B</div></div></div>
+      <div class="sw"><div class="chip" style="background:rgb(var(--clay));"></div><div class="meta"><div class="name">Clay — accent</div><div class="hex">#B5553D</div></div></div>
+      <div class="sw"><div class="chip" style="background:rgb(var(--success));"></div><div class="meta"><div class="name">Success</div><div class="hex">#2F8A52</div></div></div>
+      <div class="sw"><div class="chip" style="background:rgb(var(--warning));"></div><div class="meta"><div class="name">Warning</div><div class="hex">#B78224</div></div></div>
+      <div class="sw"><div class="chip" style="background:rgb(var(--danger));"></div><div class="meta"><div class="name">Danger</div><div class="hex">#B0362C</div></div></div>
+    </div>
+    <p class="note">Stored as “R G B” channels (Tailwind opacity-modifier ready). Full dark theme — toggle it top-right.</p>
+  </div>
+
+  <!-- ICONS -->
+  <div class="section">
+    <span class="eyebrow">Icons — line, never emoji</span>
+    <hr class="rule" />
+    <div class="icons" id="iconRow"></div>
+    <p class="note">Lucide line set (inline SVG, 1.75 stroke). Consistent weight and metrics — the opposite of mixed-emoji “AI” UIs.</p>
+  </div>
+
+  <!-- COMPONENTS -->
+  <div class="section">
+    <span class="eyebrow">Components — applied</span>
+    <hr class="rule" />
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="eyebrow">Buttons</div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+          <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Accept</button>
+          <button class="btn btn-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Call waiter</button>
+          <button class="btn btn-ghost">Reassign</button>
+          <button class="btn btn-ghost" disabled>Claimed</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Waiter screen — call cards</div>
+        <div style="margin-top:14px;">
+          <div class="call waiting">
+            <div class="tnum">07</div>
+            <div class="body">
+              <div class="title">Table&nbsp;7 <span class="pill wait">Waiting</span></div>
+              <div class="sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> waiting 0m18s · unassigned</div>
+            </div>
+            <button class="btn btn-primary">Accept</button>
+          </div>
+          <div class="call accepted">
+            <div class="tnum">03</div>
+            <div class="body">
+              <div class="title">Table&nbsp;3 <span class="pill ok">Claimed</span></div>
+              <div class="sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> accepted by Ama</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Lucide line icons (inline SVG) — bell, check, clock, utensils, user, arrow, concierge, flame
+  const paths = {
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h0a2 2 0 0 0 2-2V2"/><path d="M5 2v20"/><path d="M15 2v20"/><path d="M15 10c0-4 2-6 4-6v16"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    hand: '<path d="M11 14V5a2 2 0 1 1 4 0v9"/><path d="M15 9V4a2 2 0 1 1 4 0v10a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-4l-2.5-4a2 2 0 0 1 3.4-2L9 11"/>',
+    flame: '<path d="M12 2s4 4 4 8a4 4 0 0 1-8 0c0-1 .5-2 1-2.5C9 9 12 8 12 2Z"/><path d="M12 22a6 6 0 0 0 6-6c0-3-2-5-3-6 0 3-2 4-3 4"/>',
+  };
+  const row = document.getElementById('iconRow');
+  Object.values(paths).forEach(p => {
+    const d = document.createElement('div'); d.className = 'ic';
+    d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+    row.appendChild(d);
+  });
+  const t = document.getElementById('themeToggle');
+  t.onclick = () => {
+    document.documentElement.classList.toggle('dark');
+    t.textContent = document.documentElement.classList.contains('dark') ? '◑ Light' : '◐ Dark';
+  };
+</script>
+</body>
+</html>

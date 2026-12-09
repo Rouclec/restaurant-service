@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package restaurant.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+// A request from a table for a waiter's attention.
+message ServiceCall {
+  string id = 1;
+  string venue_id = 2;
+  string table_label = 3;
+  // waiting | accepted | completed | cancelled
+  string status = 4;
+  string accepted_by = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp accepted_at = 7;
+}
+
+message CreateCallRequest {
+  string venue_id = 1;
+  string table_label = 2;
+}
+
+message AcceptCallRequest {
+  string venue_id = 1;
+  string call_id = 2;
+  string waiter_name = 3;
+}
+
+message ListActiveCallsRequest {
+  string venue_id = 1;
+}
+
+message ListActiveCallsResponse {
+  repeated ServiceCall calls = 1;
+}
+
+service ServiceCallService {
+  // A table raises a call for service.
+  rpc CreateCall(CreateCallRequest) returns (ServiceCall) {
+    option (google.api.http) = {
+      post: "/v1/venues/{venue_id}/calls"
+      body: "*"
+    };
+  }
+
+  // A waiter claims a waiting call. Exactly one waiter can win a given call.
+  rpc AcceptCall(AcceptCallRequest) returns (ServiceCall) {
+    option (google.api.http) = {
+      post: "/v1/venues/{venue_id}/calls/{call_id}:accept"
+      body: "*"
+    };
+  }
+
+  // List the still-waiting calls for a venue.
+  rpc ListActiveCalls(ListActiveCallsRequest) returns (ListActiveCallsResponse) {
+    option (google.api.http) = {
+      get: "/v1/venues/{venue_id}/calls"
+    };
+  }
+}
