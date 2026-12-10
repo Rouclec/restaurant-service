@@ -30,3 +30,9 @@ build: client
 
 run:
 	go run ./cmd/server
+
+e2e: db-up
+	@until docker compose exec -T db pg_isready -U restaurant >/dev/null 2>&1; do sleep 1; done
+	$(MAKE) migrate-up
+	$(MAKE) client
+	cd e2e && npm install && npx playwright install chromium && npx playwright test
