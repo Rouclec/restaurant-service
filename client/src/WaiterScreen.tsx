@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { acceptCall, createCall, type ServiceCall } from './api'
+import { acceptCall, type ServiceCall } from './api'
 import { useCalls } from './useCalls'
 
 const WAITER = 'Ama'
@@ -83,8 +83,6 @@ export default function WaiterScreen() {
       flash(status === 400 || status === 412 ? 'That call was just taken' : 'Could not accept')
     },
   })
-  const newCall = useMutation({ mutationFn: () => createCall('T' + (Math.floor(Math.random() * 20) + 1)) })
-
   function flash(msg: string) {
     setToast(msg)
     setTimeout(() => setToast(null), 2500)
@@ -96,7 +94,6 @@ export default function WaiterScreen() {
         <div className="nav-row">
           <span className="kicker"><span className={`live ${connected ? 'on' : ''}`} /> Le Jardin · Floor</span>
           <div className="nav-actions">
-            <button className="iconbtn" title="Simulate a table call" onClick={() => newCall.mutate()}>{Icon.plus}</button>
             <span className="avatar">{WAITER[0]}</span>
           </div>
         </div>
@@ -112,7 +109,7 @@ export default function WaiterScreen() {
       <main className="main">
         <div className="section-label">Needs a waiter</div>
         {waiting.length === 0 ? (
-          <div className="empty">No calls waiting. Tap ＋ to simulate a table call.</div>
+          <div className="empty">No calls waiting.</div>
         ) : (
           <div className="group">
             {waiting.map((c) => (
