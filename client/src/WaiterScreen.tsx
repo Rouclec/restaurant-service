@@ -93,7 +93,7 @@ export default function WaiterScreen() {
   }
 
   return (
-    <div className="app">
+    <div className="app app-wide">
       <header className="nav">
         <div className="nav-row">
           <span className="kicker"><span className={`live ${connected ? 'on' : ''}`} /> Le Jardin · Floor</span>

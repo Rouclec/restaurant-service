@@ -72,6 +72,7 @@ export type VenueStats = {
   busiestHour: number
   busiestHourCalls: number
   topTables: TableStat[]
+  callsByHour: { hour: number; calls: number }[]
 }
 
 // protojson serializes int64 as strings, so coerce everything with Number().
@@ -89,6 +90,10 @@ export async function getStats(): Promise<VenueStats> {
       tableLabel: t.tableLabel,
       visits: Number(t.visits || 0),
       calls: Number(t.calls || 0),
+    })),
+    callsByHour: (d.callsByHour || []).map((h: { hour: unknown; calls: unknown }) => ({
+      hour: Number(h.hour || 0),
+      calls: Number(h.calls || 0),
     })),
   }
 }
