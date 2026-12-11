@@ -93,7 +93,8 @@ export default function WaiterScreen() {
   }
 
   return (
-    <div className="app app-wide">
+    <div className="app app-wide app-rail">
+      <div className="shell">
       <header className="nav">
         <div className="nav-row">
           <span className="kicker"><span className={`live ${connected ? 'on' : ''}`} /> Le Jardin · Floor</span>
@@ -144,8 +145,13 @@ export default function WaiterScreen() {
           </>
         )}
       </main>
+      </div>
 
       <nav className="tabbar">
+        <div className="rail-brand">
+          <span className="rail-logo">LJ</span>
+          <span className="rail-name">Le Jardin</span>
+        </div>
         <button className="tab on">{Icon.floor}<span>Floor</span></button>
         <button className="tab">{Icon.pass}<span>Pass</span></button>
         <button className="tab">{Icon.settings}<span>Settings</span></button>
