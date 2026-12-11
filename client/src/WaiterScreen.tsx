@@ -30,13 +30,25 @@ function elapsed(fromISO: string, now: number) {
   return `${Math.floor(s / 60)}m${String(s % 60).padStart(2, '0')}s`
 }
 
-function WaitingCell({ c, now, onAccept, pending }: { c: ServiceCall; now: number; onAccept: () => void; pending: boolean }) {
+// Kitchen-display urgency: how long a call has been waiting.
+type Level = 'fresh' | 'due' | 'late'
+const WAIT_DUE = 120 // 2 min → getting impatient
+const WAIT_LATE = 300 // 5 min → overdue
+function waitLevel(c: ServiceCall, now: number): Level {
+  const s = (now - new Date(c.createdAt).getTime()) / 1000
+  return s >= WAIT_LATE ? 'late' : s >= WAIT_DUE ? 'due' : 'fresh'
+}
+
+function WaitingCell({ c, now, level, onAccept, pending }: { c: ServiceCall; now: number; level: Level; onAccept: () => void; pending: boolean }) {
   return (
-    <div className="cell">
-      <div className="tile wait">{tileLabel(c.tableLabel)}</div>
+    <div className={`cell lvl-${level}`}>
+      <div className={`tile ${level}`}>{tileLabel(c.tableLabel)}</div>
       <div className="col">
         <div className="t">Table {c.tableLabel.replace(/^T/i, '')}</div>
-        <div className="s">{Icon.clock} waiting {elapsed(c.createdAt, now)} · unassigned</div>
+        <div className={`s wait-${level}`}>
+          {Icon.clock} waiting {elapsed(c.createdAt, now)}
+          {level === 'late' ? ' · overdue' : ' · unassigned'}
+        </div>
       </div>
       <button className="cap" onClick={onAccept} disabled={pending}>{pending ? 'Accepting…' : 'Accept'}</button>
     </div>
@@ -92,6 +104,10 @@ export default function WaiterScreen() {
     setTimeout(() => setToast(null), 2500)
   }
 
+  // Group the floor like a kitchen display: overdue first, then the rest.
+  const overdue = waiting.filter((c) => waitLevel(c, now) === 'late')
+  const soon = waiting.filter((c) => waitLevel(c, now) !== 'late')
+
   return (
     <div className="app app-wide app-rail">
       <div className="shell">
@@ -112,21 +128,48 @@ export default function WaiterScreen() {
       </header>
 
       <main className="main">
-        <div className="section-label">Needs a waiter</div>
         {waiting.length === 0 ? (
-          <div className="empty">No calls waiting.</div>
+          <>
+            <div className="section-label">Needs a waiter</div>
+            <div className="empty">No calls waiting.</div>
+          </>
         ) : (
-          <div className="group">
-            {waiting.map((c) => (
-              <WaitingCell
-                key={c.id}
-                c={c}
-                now={now}
-                onAccept={() => accept.mutate(c.id)}
-                pending={accept.isPending && accept.variables === c.id}
-              />
-            ))}
-          </div>
+          <>
+            {overdue.length > 0 && (
+              <>
+                <div className="section-label label-alert">Overdue · {overdue.length}</div>
+                <div className="group">
+                  {overdue.map((c) => (
+                    <WaitingCell
+                      key={c.id}
+                      c={c}
+                      now={now}
+                      level="late"
+                      onAccept={() => accept.mutate(c.id)}
+                      pending={accept.isPending && accept.variables === c.id}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+            {soon.length > 0 && (
+              <>
+                <div className="section-label">Waiting · {soon.length}</div>
+                <div className="group">
+                  {soon.map((c) => (
+                    <WaitingCell
+                      key={c.id}
+                      c={c}
+                      now={now}
+                      level={waitLevel(c, now)}
+                      onAccept={() => accept.mutate(c.id)}
+                      pending={accept.isPending && accept.variables === c.id}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </>
         )}
 
         {tab === 'all' && claimed.length > 0 && (

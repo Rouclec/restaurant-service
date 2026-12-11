@@ -65,6 +65,15 @@ body { margin: 0; font-family: var(--font-ui); background: rgb(var(--bg)); color
 .tile { width: 46px; height: 46px; border-radius: 13px; flex: none; display: grid; place-items: center; font-family: var(--font-mono); font-weight: 600; font-size: .95rem; }
 .tile.wait { background: rgb(var(--waiting-soft)); color: rgb(var(--waiting)); }
 .tile.ok { background: rgb(var(--done-soft)); color: rgb(var(--done)); }
+/* floor urgency (kitchen-display style) */
+.tile.fresh { background: rgb(var(--done-soft)); color: rgb(var(--done)); }
+.tile.due { background: rgb(var(--waiting-soft)); color: rgb(var(--waiting)); }
+.tile.late { background: rgb(var(--primary-soft)); color: rgb(var(--primary)); }
+.cell.lvl-due { box-shadow: inset 3px 0 0 rgb(var(--waiting)); }
+.cell.lvl-late { box-shadow: inset 3px 0 0 rgb(var(--primary)); }
+.s.wait-due { color: rgb(var(--waiting)); }
+.s.wait-late { color: rgb(var(--primary)); font-weight: 600; }
+.label-alert { color: rgb(var(--primary)); }
 .cell .col { flex: 1; min-width: 0; }
 .cell .t { font-weight: 600; font-size: 1rem; letter-spacing: -.01em; }
 .cell .s { font-size: .8rem; color: rgb(var(--ink-soft)); margin-top: 1px; display: flex; align-items: center; gap: 5px; }
