@@ -10,7 +10,9 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'http://localhost:8080',
-    trace: 'retain-on-failure',
+    trace: 'on',
+    // SLOWMO=1000 (ms) slows every action so you can watch it happen.
+    launchOptions: { slowMo: Number(process.env.SLOWMO ?? 0) },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

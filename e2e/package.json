@@ -4,6 +4,9 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "demo": "SLOWMO=1100 playwright test --headed full-journey",
     "report": "playwright show-report"
   },
   "devDependencies": {
