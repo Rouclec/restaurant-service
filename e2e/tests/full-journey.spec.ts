@@ -43,8 +43,8 @@ test('full journey: call -> live floor -> accept -> others update -> guest notif
   // 4) The guest sees a waiter is on the way.
   await expect(guest.getByText(/is coming/)).toBeVisible({ timeout: 10_000 })
 
-  // 5) On waiter A's floor, the call now lives under "Claimed".
-  await floorA.getByRole('button', { name: 'All' }).click()
+  // 5) On waiter A's floor, the call now lives under the "Accepted" tab.
+  await floorA.getByRole('button', { name: 'Accepted' }).click()
   await expect(floorA.locator('.cell', { hasText: `Table ${table}` })).toBeVisible()
 
   // 5b) Waiter marks it served — it leaves the floor entirely.

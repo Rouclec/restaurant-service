@@ -26,7 +26,7 @@ describe('Restaurant Service — full journey', () => {
     // 3) It leaves "Waiting" and shows up under "Claimed".
     cy.contains('.cell', `Table ${n}`).should('not.exist')
     pause()
-    cy.contains('button', 'All').click()
+    cy.contains('button', 'Accepted').click()
     cy.contains('.cell', `Table ${n}`).should('be.visible').and('contain', 'accepted by')
     pause()
 

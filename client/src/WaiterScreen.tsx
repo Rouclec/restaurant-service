@@ -39,38 +39,51 @@ function waitLevel(c: ServiceCall, now: number): Level {
   return s >= WAIT_LATE ? 'late' : s >= WAIT_DUE ? 'due' : 'fresh'
 }
 
-function WaitingCell({ c, now, level, onAccept, pending }: { c: ServiceCall; now: number; level: Level; onAccept: () => void; pending: boolean }) {
+// One card per call, color-coded by status and advanced to its next state
+// (waiting → Accept → Done), like an orders-monitoring board.
+function CallCard({ c, now, level, onAccept, onServe, pending }: {
+  c: ServiceCall
+  now: number
+  level: Level | 'ok'
+  onAccept: () => void
+  onServe: () => void
+  pending: boolean
+}) {
+  const waiting = c.status === 'waiting'
+  const badge = !waiting
+    ? { cls: 'ok', label: 'Accepted' }
+    : level === 'late'
+      ? { cls: 'late', label: 'Overdue' }
+      : { cls: 'wait', label: 'Waiting' }
   return (
-    <div className={`cell lvl-${level}`}>
-      <div className={`tile ${level}`}>{tileLabel(c.tableLabel)}</div>
+    <div className={`cell lvl-${waiting ? level : 'ok'}`}>
+      <div className={`tile ${waiting ? level : 'ok'}`}>{tileLabel(c.tableLabel)}</div>
       <div className="col">
-        <div className="t">Table {c.tableLabel.replace(/^T/i, '')}</div>
-        <div className={`s wait-${level}`}>
-          {Icon.clock} waiting {elapsed(c.createdAt, now)}
-          {level === 'late' ? ' · overdue' : ' · unassigned'}
+        <div className="t-row">
+          <span className="t">Table {c.tableLabel.replace(/^T/i, '')}</span>
+          <span className={`badge badge-${badge.cls}`}>{badge.label}</span>
         </div>
+        {waiting ? (
+          <div className={`s wait-${level}`}>
+            {Icon.clock} waiting {elapsed(c.createdAt, now)}
+            {level === 'late' ? ' · overdue' : ''}
+          </div>
+        ) : (
+          <div className="s">{Icon.check} accepted by {c.acceptedBy || '—'} · {elapsed(c.acceptedAt || c.createdAt, now)} ago</div>
+        )}
       </div>
-      <button className="cap" onClick={onAccept} disabled={pending}>{pending ? 'Accepting…' : 'Accept'}</button>
-    </div>
-  )
-}
-
-function ClaimedCell({ c, onServe, pending }: { c: ServiceCall; onServe: () => void; pending: boolean }) {
-  return (
-    <div className="cell">
-      <div className="tile ok">{tileLabel(c.tableLabel)}</div>
-      <div className="col">
-        <div className="t">Table {c.tableLabel.replace(/^T/i, '')}</div>
-        <div className="s">{Icon.check} accepted by {c.acceptedBy || '—'}</div>
-      </div>
-      <button className="cap cap-done" onClick={onServe} disabled={pending}>{pending ? 'Serving…' : 'Done'}</button>
+      {waiting ? (
+        <button className="cap" onClick={onAccept} disabled={pending}>{pending ? 'Accepting…' : 'Accept'}</button>
+      ) : (
+        <button className="cap cap-done" onClick={onServe} disabled={pending}>{pending ? 'Serving…' : 'Done'}</button>
+      )}
     </div>
   )
 }
 
 export default function WaiterScreen() {
   const { data: calls = [], connected } = useCalls()
-  const [tab, setTab] = useState<'waiting' | 'all'>('waiting')
+  const [tab, setTab] = useState<'active' | 'waiting' | 'accepted'>('waiting')
   const [now, setNow] = useState(() => Date.now())
   const [toast, setToast] = useState<string | null>(null)
 
@@ -104,9 +117,11 @@ export default function WaiterScreen() {
     setTimeout(() => setToast(null), 2500)
   }
 
-  // Group the floor like a kitchen display: overdue first, then the rest.
-  const overdue = waiting.filter((c) => waitLevel(c, now) === 'late')
-  const soon = waiting.filter((c) => waitLevel(c, now) !== 'late')
+  // Status "tabs" like an orders monitor; Active aggregates the open states.
+  const active = [...waiting, ...claimed]
+  const list = tab === 'waiting' ? waiting : tab === 'accepted' ? claimed : active
+  const emptyText =
+    tab === 'accepted' ? 'No accepted calls.' : tab === 'active' ? 'No active calls.' : 'No calls waiting.'
 
   return (
     <div className="app app-wide app-rail">
@@ -120,72 +135,38 @@ export default function WaiterScreen() {
         </div>
         <h1 className="title">Service</h1>
         <div className="seg">
+          <button className={tab === 'active' ? 'on' : ''} onClick={() => setTab('active')}>
+            Active <span className="count">{active.length}</span>
+          </button>
           <button className={tab === 'waiting' ? 'on' : ''} onClick={() => setTab('waiting')}>
             Waiting <span className="count">{waiting.length}</span>
           </button>
-          <button className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>All</button>
+          <button className={tab === 'accepted' ? 'on' : ''} onClick={() => setTab('accepted')}>
+            Accepted <span className="count">{claimed.length}</span>
+          </button>
         </div>
       </header>
 
       <main className="main">
-        {waiting.length === 0 ? (
-          <>
-            <div className="section-label">Needs a waiter</div>
-            <div className="empty">No calls waiting.</div>
-          </>
+        {list.length === 0 ? (
+          <div className="empty">{emptyText}</div>
         ) : (
-          <>
-            {overdue.length > 0 && (
-              <>
-                <div className="section-label label-alert">Overdue · {overdue.length}</div>
-                <div className="group">
-                  {overdue.map((c) => (
-                    <WaitingCell
-                      key={c.id}
-                      c={c}
-                      now={now}
-                      level="late"
-                      onAccept={() => accept.mutate(c.id)}
-                      pending={accept.isPending && accept.variables === c.id}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-            {soon.length > 0 && (
-              <>
-                <div className="section-label">Waiting · {soon.length}</div>
-                <div className="group">
-                  {soon.map((c) => (
-                    <WaitingCell
-                      key={c.id}
-                      c={c}
-                      now={now}
-                      level={waitLevel(c, now)}
-                      onAccept={() => accept.mutate(c.id)}
-                      pending={accept.isPending && accept.variables === c.id}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-          </>
-        )}
-
-        {tab === 'all' && claimed.length > 0 && (
-          <>
-            <div className="section-label">Claimed</div>
-            <div className="group">
-              {claimed.map((c) => (
-                <ClaimedCell
-                  key={c.id}
-                  c={c}
-                  onServe={() => serve.mutate(c.id)}
-                  pending={serve.isPending && serve.variables === c.id}
-                />
-              ))}
-            </div>
-          </>
+          <div className="group">
+            {list.map((c) => (
+              <CallCard
+                key={c.id}
+                c={c}
+                now={now}
+                level={c.status === 'waiting' ? waitLevel(c, now) : 'ok'}
+                onAccept={() => accept.mutate(c.id)}
+                onServe={() => serve.mutate(c.id)}
+                pending={
+                  (accept.isPending && accept.variables === c.id) ||
+                  (serve.isPending && serve.variables === c.id)
+                }
+              />
+            ))}
+          </div>
         )}
       </main>
       </div>

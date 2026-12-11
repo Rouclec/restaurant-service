@@ -74,6 +74,11 @@ body { margin: 0; font-family: var(--font-ui); background: rgb(var(--bg)); color
 .s.wait-due { color: rgb(var(--waiting)); }
 .s.wait-late { color: rgb(var(--primary)); font-weight: 600; }
 .label-alert { color: rgb(var(--primary)); }
+.t-row { display: flex; align-items: center; gap: 8px; }
+.badge { font-family: var(--font-mono); font-size: .56rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; padding: 3px 7px; border-radius: 999px; flex: none; }
+.badge-wait { background: rgb(var(--waiting-soft)); color: rgb(var(--waiting)); }
+.badge-late { background: rgb(var(--primary-soft)); color: rgb(var(--primary)); }
+.badge-ok { background: rgb(var(--done-soft)); color: rgb(var(--done)); }
 .cell .col { flex: 1; min-width: 0; }
 .cell .t { font-weight: 600; font-size: 1rem; letter-spacing: -.01em; }
 .cell .s { font-size: .8rem; color: rgb(var(--ink-soft)); margin-top: 1px; display: flex; align-items: center; gap: 5px; }
