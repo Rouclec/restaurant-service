@@ -47,6 +47,10 @@ test('full journey: call -> live floor -> accept -> others update -> guest notif
   await floorA.getByRole('button', { name: 'All' }).click()
   await expect(floorA.locator('.cell', { hasText: `Table ${table}` })).toBeVisible()
 
+  // 5b) Waiter marks it served — it leaves the floor entirely.
+  await floorA.locator('.cell', { hasText: `Table ${table}` }).getByRole('button', { name: 'Done' }).click()
+  await expect(floorA.locator('.cell', { hasText: `Table ${table}` })).toBeHidden({ timeout: 10_000 })
+
   // 6) Correctness guarantee: two waiters race the SAME fresh call; exactly one wins.
   const created = await request.post(`/v1/venues/${VENUE}/calls`, { data: { table_label: `T-race-${Date.now()}` } })
   const { id } = await created.json()

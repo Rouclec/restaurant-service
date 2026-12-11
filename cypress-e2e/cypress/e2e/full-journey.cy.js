@@ -30,6 +30,11 @@ describe('Restaurant Service — full journey', () => {
     cy.contains('.cell', `Table ${n}`).should('be.visible').and('contain', 'accepted by')
     pause()
 
+    // 3b) Waiter marks it served — it leaves the board.
+    cy.contains('.cell', `Table ${n}`).within(() => cy.contains('button', 'Done').click())
+    cy.contains('.cell', `Table ${n}`).should('not.exist')
+    pause()
+
     // 4) Exactly one waiter can win a contested call.
     cy.request('POST', `/v1/venues/${VENUE}/calls`, { table_label: `T-race-${Date.now()}` }).then((res) => {
       const id = res.body.id
