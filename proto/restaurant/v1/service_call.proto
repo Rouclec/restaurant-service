@@ -41,6 +41,34 @@ message ListActiveCallsResponse {
   repeated ServiceCall calls = 1;
 }
 
+message RecordVisitRequest {
+  string venue_id = 1;
+  string table_label = 2;
+}
+
+message RecordVisitResponse {}
+
+message GetVenueStatsRequest {
+  string venue_id = 1;
+}
+
+message TableStat {
+  string table_label = 1;
+  int64 visits = 2;
+  int64 calls = 3;
+}
+
+message VenueStats {
+  int64 calls_today = 1;
+  int64 calls_week = 2;
+  int64 served_week = 3;
+  int64 open_calls = 4;
+  double avg_response_seconds = 5;
+  int32 busiest_hour = 6;        // 0-23, or -1 if there were no calls
+  int64 busiest_hour_calls = 7;
+  repeated TableStat top_tables = 8;
+}
+
 service ServiceCallService {
   // A table raises a call for service.
   rpc CreateCall(CreateCallRequest) returns (ServiceCall) {
@@ -70,6 +98,21 @@ service ServiceCallService {
   rpc ListActiveCalls(ListActiveCallsRequest) returns (ListActiveCallsResponse) {
     option (google.api.http) = {
       get: "/v1/venues/{venue_id}/calls"
+    };
+  }
+
+  // A guest opening a table's page (scanning its QR) records a visit.
+  rpc RecordVisit(RecordVisitRequest) returns (RecordVisitResponse) {
+    option (google.api.http) = {
+      post: "/v1/venues/{venue_id}/visits"
+      body: "*"
+    };
+  }
+
+  // Aggregate stats for a venue's manager dashboard.
+  rpc GetVenueStats(GetVenueStatsRequest) returns (VenueStats) {
+    option (google.api.http) = {
+      get: "/v1/venues/{venue_id}/stats"
     };
   }
 }

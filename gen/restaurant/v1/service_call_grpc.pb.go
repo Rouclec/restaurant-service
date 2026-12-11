@@ -23,6 +23,8 @@ const (
 	ServiceCallService_AcceptCall_FullMethodName      = "/restaurant.v1.ServiceCallService/AcceptCall"
 	ServiceCallService_ServeCall_FullMethodName       = "/restaurant.v1.ServiceCallService/ServeCall"
 	ServiceCallService_ListActiveCalls_FullMethodName = "/restaurant.v1.ServiceCallService/ListActiveCalls"
+	ServiceCallService_RecordVisit_FullMethodName     = "/restaurant.v1.ServiceCallService/RecordVisit"
+	ServiceCallService_GetVenueStats_FullMethodName   = "/restaurant.v1.ServiceCallService/GetVenueStats"
 )
 
 // ServiceCallServiceClient is the client API for ServiceCallService service.
@@ -37,6 +39,10 @@ type ServiceCallServiceClient interface {
 	ServeCall(ctx context.Context, in *ServeCallRequest, opts ...grpc.CallOption) (*ServiceCall, error)
 	// List the still-waiting calls for a venue.
 	ListActiveCalls(ctx context.Context, in *ListActiveCallsRequest, opts ...grpc.CallOption) (*ListActiveCallsResponse, error)
+	// A guest opening a table's page (scanning its QR) records a visit.
+	RecordVisit(ctx context.Context, in *RecordVisitRequest, opts ...grpc.CallOption) (*RecordVisitResponse, error)
+	// Aggregate stats for a venue's manager dashboard.
+	GetVenueStats(ctx context.Context, in *GetVenueStatsRequest, opts ...grpc.CallOption) (*VenueStats, error)
 }
 
 type serviceCallServiceClient struct {
@@ -87,6 +93,26 @@ func (c *serviceCallServiceClient) ListActiveCalls(ctx context.Context, in *List
 	return out, nil
 }
 
+func (c *serviceCallServiceClient) RecordVisit(ctx context.Context, in *RecordVisitRequest, opts ...grpc.CallOption) (*RecordVisitResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RecordVisitResponse)
+	err := c.cc.Invoke(ctx, ServiceCallService_RecordVisit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *serviceCallServiceClient) GetVenueStats(ctx context.Context, in *GetVenueStatsRequest, opts ...grpc.CallOption) (*VenueStats, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VenueStats)
+	err := c.cc.Invoke(ctx, ServiceCallService_GetVenueStats_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ServiceCallServiceServer is the server API for ServiceCallService service.
 // All implementations must embed UnimplementedServiceCallServiceServer
 // for forward compatibility.
@@ -99,6 +125,10 @@ type ServiceCallServiceServer interface {
 	ServeCall(context.Context, *ServeCallRequest) (*ServiceCall, error)
 	// List the still-waiting calls for a venue.
 	ListActiveCalls(context.Context, *ListActiveCallsRequest) (*ListActiveCallsResponse, error)
+	// A guest opening a table's page (scanning its QR) records a visit.
+	RecordVisit(context.Context, *RecordVisitRequest) (*RecordVisitResponse, error)
+	// Aggregate stats for a venue's manager dashboard.
+	GetVenueStats(context.Context, *GetVenueStatsRequest) (*VenueStats, error)
 	mustEmbedUnimplementedServiceCallServiceServer()
 }
 
@@ -120,6 +150,12 @@ func (UnimplementedServiceCallServiceServer) ServeCall(context.Context, *ServeCa
 }
 func (UnimplementedServiceCallServiceServer) ListActiveCalls(context.Context, *ListActiveCallsRequest) (*ListActiveCallsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListActiveCalls not implemented")
+}
+func (UnimplementedServiceCallServiceServer) RecordVisit(context.Context, *RecordVisitRequest) (*RecordVisitResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RecordVisit not implemented")
+}
+func (UnimplementedServiceCallServiceServer) GetVenueStats(context.Context, *GetVenueStatsRequest) (*VenueStats, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetVenueStats not implemented")
 }
 func (UnimplementedServiceCallServiceServer) mustEmbedUnimplementedServiceCallServiceServer() {}
 func (UnimplementedServiceCallServiceServer) testEmbeddedByValue()                            {}
@@ -214,6 +250,42 @@ func _ServiceCallService_ListActiveCalls_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ServiceCallService_RecordVisit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RecordVisitRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ServiceCallServiceServer).RecordVisit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ServiceCallService_RecordVisit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ServiceCallServiceServer).RecordVisit(ctx, req.(*RecordVisitRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ServiceCallService_GetVenueStats_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetVenueStatsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ServiceCallServiceServer).GetVenueStats(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ServiceCallService_GetVenueStats_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ServiceCallServiceServer).GetVenueStats(ctx, req.(*GetVenueStatsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ServiceCallService_ServiceDesc is the grpc.ServiceDesc for ServiceCallService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -236,6 +308,14 @@ var ServiceCallService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListActiveCalls",
 			Handler:    _ServiceCallService_ListActiveCalls_Handler,
+		},
+		{
+			MethodName: "RecordVisit",
+			Handler:    _ServiceCallService_RecordVisit_Handler,
+		},
+		{
+			MethodName: "GetVenueStats",
+			Handler:    _ServiceCallService_GetVenueStats_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

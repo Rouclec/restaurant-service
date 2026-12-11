@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -108,6 +109,95 @@ func (s *Service) ListActiveCalls(ctx context.Context, req *restaurantv1.ListAct
 		calls = append(calls, toProto(r))
 	}
 	return &restaurantv1.ListActiveCallsResponse{Calls: calls}, nil
+}
+
+func (s *Service) RecordVisit(ctx context.Context, req *restaurantv1.RecordVisitRequest) (*restaurantv1.RecordVisitResponse, error) {
+	if req.GetVenueId() == "" || req.GetTableLabel() == "" {
+		return nil, status.Error(codes.InvalidArgument, "venue_id and table_label are required")
+	}
+	if err := s.q.RecordVisit(ctx, dbstore.RecordVisitParams{
+		VenueID:    req.GetVenueId(),
+		TableLabel: req.GetTableLabel(),
+	}); err != nil {
+		return nil, status.Errorf(codes.Internal, "record visit: %v", err)
+	}
+	return &restaurantv1.RecordVisitResponse{}, nil
+}
+
+func (s *Service) GetVenueStats(ctx context.Context, req *restaurantv1.GetVenueStatsRequest) (*restaurantv1.VenueStats, error) {
+	venue := req.GetVenueId()
+	now := time.Now()
+	dayStart := ts(time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()))
+	weekStart := ts(now.AddDate(0, 0, -7))
+
+	callsToday, err := s.q.CountCallsSince(ctx, dbstore.CountCallsSinceParams{VenueID: venue, Since: dayStart})
+	if err != nil {
+		return nil, statsErr(err)
+	}
+	callsWeek, err := s.q.CountCallsSince(ctx, dbstore.CountCallsSinceParams{VenueID: venue, Since: weekStart})
+	if err != nil {
+		return nil, statsErr(err)
+	}
+	servedWeek, err := s.q.CountServedSince(ctx, dbstore.CountServedSinceParams{VenueID: venue, Since: weekStart})
+	if err != nil {
+		return nil, statsErr(err)
+	}
+	open, err := s.q.CountOpenCalls(ctx, venue)
+	if err != nil {
+		return nil, statsErr(err)
+	}
+	avg, err := s.q.AvgResponseSecondsSince(ctx, dbstore.AvgResponseSecondsSinceParams{VenueID: venue, Since: weekStart})
+	if err != nil {
+		return nil, statsErr(err)
+	}
+	busiest, err := s.q.BusiestHourSince(ctx, dbstore.BusiestHourSinceParams{VenueID: venue, Since: weekStart})
+	if err != nil {
+		return nil, statsErr(err)
+	}
+	visits, err := s.q.TopTableVisitsSince(ctx, dbstore.TopTableVisitsSinceParams{VenueID: venue, Since: weekStart})
+	if err != nil {
+		return nil, statsErr(err)
+	}
+	callsPer, err := s.q.CallsPerTableSince(ctx, dbstore.CallsPerTableSinceParams{VenueID: venue, Since: weekStart})
+	if err != nil {
+		return nil, statsErr(err)
+	}
+
+	callsByTable := make(map[string]int64, len(callsPer))
+	for _, c := range callsPer {
+		callsByTable[c.TableLabel] = c.Calls
+	}
+	top := make([]*restaurantv1.TableStat, 0, len(visits))
+	for _, v := range visits {
+		top = append(top, &restaurantv1.TableStat{
+			TableLabel: v.TableLabel,
+			Visits:     v.Visits,
+			Calls:      callsByTable[v.TableLabel],
+		})
+	}
+
+	stats := &restaurantv1.VenueStats{
+		CallsToday:         callsToday,
+		CallsWeek:          callsWeek,
+		ServedWeek:         servedWeek,
+		OpenCalls:          open,
+		AvgResponseSeconds: avg,
+		BusiestHour:        -1,
+		TopTables:          top,
+	}
+	if len(busiest) > 0 {
+		stats.BusiestHour = busiest[0].Hour
+		stats.BusiestHourCalls = busiest[0].Calls
+	}
+	return stats, nil
+}
+
+func ts(t time.Time) pgtype.Timestamptz {
+	return pgtype.Timestamptz{Time: t, Valid: true}
+}
+
+func statsErr(err error) error {
+	return status.Errorf(codes.Internal, "venue stats: %v", err)
 }
 
 // publish encodes the call the same way the gateway does (protojson) so SSE

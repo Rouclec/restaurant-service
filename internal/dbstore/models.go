@@ -17,3 +17,10 @@ type ServiceCall struct {
 	CreatedAt  pgtype.Timestamptz `json:"created_at"`
 	AcceptedAt pgtype.Timestamptz `json:"accepted_at"`
 }
+
+type TableVisit struct {
+	ID         pgtype.UUID        `json:"id"`
+	VenueID    string             `json:"venue_id"`
+	TableLabel string             `json:"table_label"`
+	CreatedAt  pgtype.Timestamptz `json:"created_at"`
+}
