@@ -6,3 +6,5 @@ node_modules/
 *.log
 e2e/playwright-report/
 e2e/test-results/
+cypress-e2e/cypress/videos/
+cypress-e2e/cypress/screenshots/
