@@ -1,6 +1,6 @@
 DATABASE_URL ?= postgres://restaurant:restaurant@localhost:5433/restaurant?sslmode=disable
 
-.PHONY: generate db-up db-down migrate-up migrate-down run tidy
+.PHONY: generate db-up db-down migrate-up migrate-down run tidy client build e2e
 
 generate:
 	buf dep update
