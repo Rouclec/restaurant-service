@@ -28,6 +28,11 @@ message AcceptCallRequest {
   string waiter_name = 3;
 }
 
+message ServeCallRequest {
+  string venue_id = 1;
+  string call_id = 2;
+}
+
 message ListActiveCallsRequest {
   string venue_id = 1;
 }
@@ -49,6 +54,14 @@ service ServiceCallService {
   rpc AcceptCall(AcceptCallRequest) returns (ServiceCall) {
     option (google.api.http) = {
       post: "/v1/venues/{venue_id}/calls/{call_id}:accept"
+      body: "*"
+    };
+  }
+
+  // A waiter marks an accepted call as served (done).
+  rpc ServeCall(ServeCallRequest) returns (ServiceCall) {
+    option (google.api.http) = {
+      post: "/v1/venues/{venue_id}/calls/{call_id}:serve"
       body: "*"
     };
   }

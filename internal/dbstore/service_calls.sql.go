@@ -105,3 +105,33 @@ func (q *Queries) ListActiveServiceCalls(ctx context.Context, venueID string) ([
 	}
 	return items, nil
 }
+
+const serveServiceCall = `-- name: ServeServiceCall :one
+UPDATE service_calls
+SET status = 'served'
+WHERE id = $2
+  AND venue_id = $1
+  AND status = 'accepted'
+RETURNING id, venue_id, table_label, status, accepted_by, created_at, accepted_at
+`
+
+type ServeServiceCallParams struct {
+	VenueID string      `json:"venue_id"`
+	ID      pgtype.UUID `json:"id"`
+}
+
+// Only an accepted call can be served; the status guard makes it safe.
+func (q *Queries) ServeServiceCall(ctx context.Context, arg ServeServiceCallParams) (ServiceCall, error) {
+	row := q.db.QueryRow(ctx, serveServiceCall, arg.VenueID, arg.ID)
+	var i ServiceCall
+	err := row.Scan(
+		&i.ID,
+		&i.VenueID,
+		&i.TableLabel,
+		&i.Status,
+		&i.AcceptedBy,
+		&i.CreatedAt,
+		&i.AcceptedAt,
+	)
+	return i, err
+}

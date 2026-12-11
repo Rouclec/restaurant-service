@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	ServiceCallService_CreateCall_FullMethodName      = "/restaurant.v1.ServiceCallService/CreateCall"
 	ServiceCallService_AcceptCall_FullMethodName      = "/restaurant.v1.ServiceCallService/AcceptCall"
+	ServiceCallService_ServeCall_FullMethodName       = "/restaurant.v1.ServiceCallService/ServeCall"
 	ServiceCallService_ListActiveCalls_FullMethodName = "/restaurant.v1.ServiceCallService/ListActiveCalls"
 )
 
@@ -32,6 +33,8 @@ type ServiceCallServiceClient interface {
 	CreateCall(ctx context.Context, in *CreateCallRequest, opts ...grpc.CallOption) (*ServiceCall, error)
 	// A waiter claims a waiting call. Exactly one waiter can win a given call.
 	AcceptCall(ctx context.Context, in *AcceptCallRequest, opts ...grpc.CallOption) (*ServiceCall, error)
+	// A waiter marks an accepted call as served (done).
+	ServeCall(ctx context.Context, in *ServeCallRequest, opts ...grpc.CallOption) (*ServiceCall, error)
 	// List the still-waiting calls for a venue.
 	ListActiveCalls(ctx context.Context, in *ListActiveCallsRequest, opts ...grpc.CallOption) (*ListActiveCallsResponse, error)
 }
@@ -64,6 +67,16 @@ func (c *serviceCallServiceClient) AcceptCall(ctx context.Context, in *AcceptCal
 	return out, nil
 }
 
+func (c *serviceCallServiceClient) ServeCall(ctx context.Context, in *ServeCallRequest, opts ...grpc.CallOption) (*ServiceCall, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ServiceCall)
+	err := c.cc.Invoke(ctx, ServiceCallService_ServeCall_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *serviceCallServiceClient) ListActiveCalls(ctx context.Context, in *ListActiveCallsRequest, opts ...grpc.CallOption) (*ListActiveCallsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListActiveCallsResponse)
@@ -82,6 +95,8 @@ type ServiceCallServiceServer interface {
 	CreateCall(context.Context, *CreateCallRequest) (*ServiceCall, error)
 	// A waiter claims a waiting call. Exactly one waiter can win a given call.
 	AcceptCall(context.Context, *AcceptCallRequest) (*ServiceCall, error)
+	// A waiter marks an accepted call as served (done).
+	ServeCall(context.Context, *ServeCallRequest) (*ServiceCall, error)
 	// List the still-waiting calls for a venue.
 	ListActiveCalls(context.Context, *ListActiveCallsRequest) (*ListActiveCallsResponse, error)
 	mustEmbedUnimplementedServiceCallServiceServer()
@@ -99,6 +114,9 @@ func (UnimplementedServiceCallServiceServer) CreateCall(context.Context, *Create
 }
 func (UnimplementedServiceCallServiceServer) AcceptCall(context.Context, *AcceptCallRequest) (*ServiceCall, error) {
 	return nil, status.Error(codes.Unimplemented, "method AcceptCall not implemented")
+}
+func (UnimplementedServiceCallServiceServer) ServeCall(context.Context, *ServeCallRequest) (*ServiceCall, error) {
+	return nil, status.Error(codes.Unimplemented, "method ServeCall not implemented")
 }
 func (UnimplementedServiceCallServiceServer) ListActiveCalls(context.Context, *ListActiveCallsRequest) (*ListActiveCallsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListActiveCalls not implemented")
@@ -160,6 +178,24 @@ func _ServiceCallService_AcceptCall_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ServiceCallService_ServeCall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ServeCallRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ServiceCallServiceServer).ServeCall(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ServiceCallService_ServeCall_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ServiceCallServiceServer).ServeCall(ctx, req.(*ServeCallRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ServiceCallService_ListActiveCalls_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListActiveCallsRequest)
 	if err := dec(in); err != nil {
@@ -192,6 +228,10 @@ var ServiceCallService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AcceptCall",
 			Handler:    _ServiceCallService_AcceptCall_Handler,
+		},
+		{
+			MethodName: "ServeCall",
+			Handler:    _ServiceCallService_ServeCall_Handler,
 		},
 		{
 			MethodName: "ListActiveCalls",

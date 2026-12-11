@@ -77,6 +77,27 @@ func (s *Service) AcceptCall(ctx context.Context, req *restaurantv1.AcceptCallRe
 	return call, nil
 }
 
+func (s *Service) ServeCall(ctx context.Context, req *restaurantv1.ServeCallRequest) (*restaurantv1.ServiceCall, error) {
+	id, err := parseUUID(req.GetCallId())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "call_id must be a valid UUID")
+	}
+	row, err := s.q.ServeServiceCall(ctx, dbstore.ServeServiceCallParams{
+		VenueID: req.GetVenueId(),
+		ID:      id,
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		// Not found, or not in an 'accepted' state — only accepted calls can be served.
+		return nil, status.Error(codes.FailedPrecondition, "call is not in an accepted state")
+	}
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "serve call: %v", err)
+	}
+	call := toProto(row)
+	s.publish(req.GetVenueId(), "call.served", call)
+	return call, nil
+}
+
 func (s *Service) ListActiveCalls(ctx context.Context, req *restaurantv1.ListActiveCallsRequest) (*restaurantv1.ListActiveCallsResponse, error) {
 	rows, err := s.q.ListActiveServiceCalls(ctx, req.GetVenueId())
 	if err != nil {

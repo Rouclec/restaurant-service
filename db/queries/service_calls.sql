@@ -20,3 +20,12 @@ SELECT * FROM service_calls
 WHERE venue_id = $1
   AND status = 'waiting'
 ORDER BY created_at ASC;
+
+-- name: ServeServiceCall :one
+-- Only an accepted call can be served; the status guard makes it safe.
+UPDATE service_calls
+SET status = 'served'
+WHERE id = $2
+  AND venue_id = $1
+  AND status = 'accepted'
+RETURNING *;
