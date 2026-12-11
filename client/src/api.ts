@@ -33,6 +33,16 @@ export async function acceptCall(id: string, waiter: string): Promise<ServiceCal
   )
 }
 
+export async function serveCall(id: string): Promise<ServiceCall> {
+  return asJson(
+    await fetch(`/v1/venues/${VENUE}/calls/${id}:serve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    }),
+  )
+}
+
 export async function createCall(tableLabel: string): Promise<ServiceCall> {
   return asJson(
     await fetch(`/v1/venues/${VENUE}/calls`, {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { acceptCall, type ServiceCall } from './api'
+import { acceptCall, serveCall, type ServiceCall } from './api'
 import { useCalls } from './useCalls'
 
 const WAITER = 'Ama'
@@ -43,7 +43,7 @@ function WaitingCell({ c, now, onAccept, pending }: { c: ServiceCall; now: numbe
   )
 }
 
-function ClaimedCell({ c }: { c: ServiceCall }) {
+function ClaimedCell({ c, onServe, pending }: { c: ServiceCall; onServe: () => void; pending: boolean }) {
   return (
     <div className="cell">
       <div className="tile ok">{tileLabel(c.tableLabel)}</div>
@@ -51,7 +51,7 @@ function ClaimedCell({ c }: { c: ServiceCall }) {
         <div className="t">Table {c.tableLabel.replace(/^T/i, '')}</div>
         <div className="s">{Icon.check} accepted by {c.acceptedBy || '—'}</div>
       </div>
-      <span className="claimed">{Icon.checkCircle}</span>
+      <button className="cap cap-done" onClick={onServe} disabled={pending}>{pending ? 'Serving…' : 'Done'}</button>
     </div>
   )
 }
@@ -82,6 +82,10 @@ export default function WaiterScreen() {
       const status = (err as { status?: number })?.status
       flash(status === 400 || status === 412 ? 'That call was just taken' : 'Could not accept')
     },
+  })
+  const serve = useMutation({
+    mutationFn: (id: string) => serveCall(id),
+    onError: () => flash('Could not mark served'),
   })
   function flash(msg: string) {
     setToast(msg)
@@ -129,7 +133,12 @@ export default function WaiterScreen() {
             <div className="section-label">Claimed</div>
             <div className="group">
               {claimed.map((c) => (
-                <ClaimedCell key={c.id} c={c} />
+                <ClaimedCell
+                  key={c.id}
+                  c={c}
+                  onServe={() => serve.mutate(c.id)}
+                  pending={serve.isPending && serve.variables === c.id}
+                />
               ))}
             </div>
           </>
