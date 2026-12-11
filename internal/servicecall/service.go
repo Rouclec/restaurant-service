@@ -162,6 +162,15 @@ func (s *Service) GetVenueStats(ctx context.Context, req *restaurantv1.GetVenueS
 	if err != nil {
 		return nil, statsErr(err)
 	}
+	hours, err := s.q.CallsByHourSince(ctx, dbstore.CallsByHourSinceParams{VenueID: venue, Since: weekStart})
+	if err != nil {
+		return nil, statsErr(err)
+	}
+
+	byHour := make([]*restaurantv1.HourCount, 0, len(hours))
+	for _, h := range hours {
+		byHour = append(byHour, &restaurantv1.HourCount{Hour: h.Hour, Calls: h.Calls})
+	}
 
 	callsByTable := make(map[string]int64, len(callsPer))
 	for _, c := range callsPer {
@@ -184,6 +193,7 @@ func (s *Service) GetVenueStats(ctx context.Context, req *restaurantv1.GetVenueS
 		AvgResponseSeconds: avg,
 		BusiestHour:        -1,
 		TopTables:          top,
+		CallsByHour:        byHour,
 	}
 	if len(busiest) > 0 {
 		stats.BusiestHour = busiest[0].Hour

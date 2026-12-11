@@ -68,6 +68,44 @@ func (q *Queries) BusiestHourSince(ctx context.Context, arg BusiestHourSincePara
 	return items, nil
 }
 
+const callsByHourSince = `-- name: CallsByHourSince :many
+SELECT extract(hour FROM created_at)::int AS hour, count(*) AS calls
+FROM service_calls
+WHERE venue_id = $1 AND created_at >= $2
+GROUP BY hour
+ORDER BY hour ASC
+`
+
+type CallsByHourSinceParams struct {
+	VenueID string             `json:"venue_id"`
+	Since   pgtype.Timestamptz `json:"since"`
+}
+
+type CallsByHourSinceRow struct {
+	Hour  int32 `json:"hour"`
+	Calls int64 `json:"calls"`
+}
+
+func (q *Queries) CallsByHourSince(ctx context.Context, arg CallsByHourSinceParams) ([]CallsByHourSinceRow, error) {
+	rows, err := q.db.Query(ctx, callsByHourSince, arg.VenueID, arg.Since)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CallsByHourSinceRow
+	for rows.Next() {
+		var i CallsByHourSinceRow
+		if err := rows.Scan(&i.Hour, &i.Calls); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const callsPerTableSince = `-- name: CallsPerTableSince :many
 SELECT table_label, count(*) AS calls
 FROM service_calls

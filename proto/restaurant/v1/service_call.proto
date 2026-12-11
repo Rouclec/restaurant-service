@@ -58,6 +58,11 @@ message TableStat {
   int64 calls = 3;
 }
 
+message HourCount {
+  int32 hour = 1;
+  int64 calls = 2;
+}
+
 message VenueStats {
   int64 calls_today = 1;
   int64 calls_week = 2;
@@ -67,6 +72,7 @@ message VenueStats {
   int32 busiest_hour = 6;        // 0-23, or -1 if there were no calls
   int64 busiest_hour_calls = 7;
   repeated TableStat top_tables = 8;
+  repeated HourCount calls_by_hour = 9;
 }
 
 service ServiceCallService {

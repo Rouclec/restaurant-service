@@ -40,3 +40,10 @@ SELECT table_label, count(*) AS calls
 FROM service_calls
 WHERE venue_id = $1 AND created_at >= sqlc.arg(since)
 GROUP BY table_label;
+
+-- name: CallsByHourSince :many
+SELECT extract(hour FROM created_at)::int AS hour, count(*) AS calls
+FROM service_calls
+WHERE venue_id = $1 AND created_at >= sqlc.arg(since)
+GROUP BY hour
+ORDER BY hour ASC;

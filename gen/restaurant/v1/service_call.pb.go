@@ -561,6 +561,58 @@ func (x *TableStat) GetCalls() int64 {
 	return 0
 }
 
+type HourCount struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Hour          int32                  `protobuf:"varint,1,opt,name=hour,proto3" json:"hour,omitempty"`
+	Calls         int64                  `protobuf:"varint,2,opt,name=calls,proto3" json:"calls,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HourCount) Reset() {
+	*x = HourCount{}
+	mi := &file_restaurant_v1_service_call_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HourCount) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HourCount) ProtoMessage() {}
+
+func (x *HourCount) ProtoReflect() protoreflect.Message {
+	mi := &file_restaurant_v1_service_call_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HourCount.ProtoReflect.Descriptor instead.
+func (*HourCount) Descriptor() ([]byte, []int) {
+	return file_restaurant_v1_service_call_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *HourCount) GetHour() int32 {
+	if x != nil {
+		return x.Hour
+	}
+	return 0
+}
+
+func (x *HourCount) GetCalls() int64 {
+	if x != nil {
+		return x.Calls
+	}
+	return 0
+}
+
 type VenueStats struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	CallsToday         int64                  `protobuf:"varint,1,opt,name=calls_today,json=callsToday,proto3" json:"calls_today,omitempty"`
@@ -571,13 +623,14 @@ type VenueStats struct {
 	BusiestHour        int32                  `protobuf:"varint,6,opt,name=busiest_hour,json=busiestHour,proto3" json:"busiest_hour,omitempty"` // 0-23, or -1 if there were no calls
 	BusiestHourCalls   int64                  `protobuf:"varint,7,opt,name=busiest_hour_calls,json=busiestHourCalls,proto3" json:"busiest_hour_calls,omitempty"`
 	TopTables          []*TableStat           `protobuf:"bytes,8,rep,name=top_tables,json=topTables,proto3" json:"top_tables,omitempty"`
+	CallsByHour        []*HourCount           `protobuf:"bytes,9,rep,name=calls_by_hour,json=callsByHour,proto3" json:"calls_by_hour,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *VenueStats) Reset() {
 	*x = VenueStats{}
-	mi := &file_restaurant_v1_service_call_proto_msgTypes[10]
+	mi := &file_restaurant_v1_service_call_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -589,7 +642,7 @@ func (x *VenueStats) String() string {
 func (*VenueStats) ProtoMessage() {}
 
 func (x *VenueStats) ProtoReflect() protoreflect.Message {
-	mi := &file_restaurant_v1_service_call_proto_msgTypes[10]
+	mi := &file_restaurant_v1_service_call_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -602,7 +655,7 @@ func (x *VenueStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VenueStats.ProtoReflect.Descriptor instead.
 func (*VenueStats) Descriptor() ([]byte, []int) {
-	return file_restaurant_v1_service_call_proto_rawDescGZIP(), []int{10}
+	return file_restaurant_v1_service_call_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *VenueStats) GetCallsToday() int64 {
@@ -661,6 +714,13 @@ func (x *VenueStats) GetTopTables() []*TableStat {
 	return nil
 }
 
+func (x *VenueStats) GetCallsByHour() []*HourCount {
+	if x != nil {
+		return x.CallsByHour
+	}
+	return nil
+}
+
 var File_restaurant_v1_service_call_proto protoreflect.FileDescriptor
 
 const file_restaurant_v1_service_call_proto_rawDesc = "" +
@@ -705,7 +765,10 @@ const file_restaurant_v1_service_call_proto_rawDesc = "" +
 	"\vtable_label\x18\x01 \x01(\tR\n" +
 	"tableLabel\x12\x16\n" +
 	"\x06visits\x18\x02 \x01(\x03R\x06visits\x12\x14\n" +
-	"\x05calls\x18\x03 \x01(\x03R\x05calls\"\xc8\x02\n" +
+	"\x05calls\x18\x03 \x01(\x03R\x05calls\"5\n" +
+	"\tHourCount\x12\x12\n" +
+	"\x04hour\x18\x01 \x01(\x05R\x04hour\x12\x14\n" +
+	"\x05calls\x18\x02 \x01(\x03R\x05calls\"\x86\x03\n" +
 	"\n" +
 	"VenueStats\x12\x1f\n" +
 	"\vcalls_today\x18\x01 \x01(\x03R\n" +
@@ -720,7 +783,8 @@ const file_restaurant_v1_service_call_proto_rawDesc = "" +
 	"\fbusiest_hour\x18\x06 \x01(\x05R\vbusiestHour\x12,\n" +
 	"\x12busiest_hour_calls\x18\a \x01(\x03R\x10busiestHourCalls\x127\n" +
 	"\n" +
-	"top_tables\x18\b \x03(\v2\x18.restaurant.v1.TableStatR\ttopTables2\x8e\x06\n" +
+	"top_tables\x18\b \x03(\v2\x18.restaurant.v1.TableStatR\ttopTables\x12<\n" +
+	"\rcalls_by_hour\x18\t \x03(\v2\x18.restaurant.v1.HourCountR\vcallsByHour2\x8e\x06\n" +
 	"\x12ServiceCallService\x12r\n" +
 	"\n" +
 	"CreateCall\x12 .restaurant.v1.CreateCallRequest\x1a\x1a.restaurant.v1.ServiceCall\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/venues/{venue_id}/calls\x12\x83\x01\n" +
@@ -744,7 +808,7 @@ func file_restaurant_v1_service_call_proto_rawDescGZIP() []byte {
 	return file_restaurant_v1_service_call_proto_rawDescData
 }
 
-var file_restaurant_v1_service_call_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_restaurant_v1_service_call_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_restaurant_v1_service_call_proto_goTypes = []any{
 	(*ServiceCall)(nil),             // 0: restaurant.v1.ServiceCall
 	(*CreateCallRequest)(nil),       // 1: restaurant.v1.CreateCallRequest
@@ -756,31 +820,33 @@ var file_restaurant_v1_service_call_proto_goTypes = []any{
 	(*RecordVisitResponse)(nil),     // 7: restaurant.v1.RecordVisitResponse
 	(*GetVenueStatsRequest)(nil),    // 8: restaurant.v1.GetVenueStatsRequest
 	(*TableStat)(nil),               // 9: restaurant.v1.TableStat
-	(*VenueStats)(nil),              // 10: restaurant.v1.VenueStats
-	(*timestamppb.Timestamp)(nil),   // 11: google.protobuf.Timestamp
+	(*HourCount)(nil),               // 10: restaurant.v1.HourCount
+	(*VenueStats)(nil),              // 11: restaurant.v1.VenueStats
+	(*timestamppb.Timestamp)(nil),   // 12: google.protobuf.Timestamp
 }
 var file_restaurant_v1_service_call_proto_depIdxs = []int32{
-	11, // 0: restaurant.v1.ServiceCall.created_at:type_name -> google.protobuf.Timestamp
-	11, // 1: restaurant.v1.ServiceCall.accepted_at:type_name -> google.protobuf.Timestamp
+	12, // 0: restaurant.v1.ServiceCall.created_at:type_name -> google.protobuf.Timestamp
+	12, // 1: restaurant.v1.ServiceCall.accepted_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: restaurant.v1.ListActiveCallsResponse.calls:type_name -> restaurant.v1.ServiceCall
 	9,  // 3: restaurant.v1.VenueStats.top_tables:type_name -> restaurant.v1.TableStat
-	1,  // 4: restaurant.v1.ServiceCallService.CreateCall:input_type -> restaurant.v1.CreateCallRequest
-	2,  // 5: restaurant.v1.ServiceCallService.AcceptCall:input_type -> restaurant.v1.AcceptCallRequest
-	3,  // 6: restaurant.v1.ServiceCallService.ServeCall:input_type -> restaurant.v1.ServeCallRequest
-	4,  // 7: restaurant.v1.ServiceCallService.ListActiveCalls:input_type -> restaurant.v1.ListActiveCallsRequest
-	6,  // 8: restaurant.v1.ServiceCallService.RecordVisit:input_type -> restaurant.v1.RecordVisitRequest
-	8,  // 9: restaurant.v1.ServiceCallService.GetVenueStats:input_type -> restaurant.v1.GetVenueStatsRequest
-	0,  // 10: restaurant.v1.ServiceCallService.CreateCall:output_type -> restaurant.v1.ServiceCall
-	0,  // 11: restaurant.v1.ServiceCallService.AcceptCall:output_type -> restaurant.v1.ServiceCall
-	0,  // 12: restaurant.v1.ServiceCallService.ServeCall:output_type -> restaurant.v1.ServiceCall
-	5,  // 13: restaurant.v1.ServiceCallService.ListActiveCalls:output_type -> restaurant.v1.ListActiveCallsResponse
-	7,  // 14: restaurant.v1.ServiceCallService.RecordVisit:output_type -> restaurant.v1.RecordVisitResponse
-	10, // 15: restaurant.v1.ServiceCallService.GetVenueStats:output_type -> restaurant.v1.VenueStats
-	10, // [10:16] is the sub-list for method output_type
-	4,  // [4:10] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	10, // 4: restaurant.v1.VenueStats.calls_by_hour:type_name -> restaurant.v1.HourCount
+	1,  // 5: restaurant.v1.ServiceCallService.CreateCall:input_type -> restaurant.v1.CreateCallRequest
+	2,  // 6: restaurant.v1.ServiceCallService.AcceptCall:input_type -> restaurant.v1.AcceptCallRequest
+	3,  // 7: restaurant.v1.ServiceCallService.ServeCall:input_type -> restaurant.v1.ServeCallRequest
+	4,  // 8: restaurant.v1.ServiceCallService.ListActiveCalls:input_type -> restaurant.v1.ListActiveCallsRequest
+	6,  // 9: restaurant.v1.ServiceCallService.RecordVisit:input_type -> restaurant.v1.RecordVisitRequest
+	8,  // 10: restaurant.v1.ServiceCallService.GetVenueStats:input_type -> restaurant.v1.GetVenueStatsRequest
+	0,  // 11: restaurant.v1.ServiceCallService.CreateCall:output_type -> restaurant.v1.ServiceCall
+	0,  // 12: restaurant.v1.ServiceCallService.AcceptCall:output_type -> restaurant.v1.ServiceCall
+	0,  // 13: restaurant.v1.ServiceCallService.ServeCall:output_type -> restaurant.v1.ServiceCall
+	5,  // 14: restaurant.v1.ServiceCallService.ListActiveCalls:output_type -> restaurant.v1.ListActiveCallsResponse
+	7,  // 15: restaurant.v1.ServiceCallService.RecordVisit:output_type -> restaurant.v1.RecordVisitResponse
+	11, // 16: restaurant.v1.ServiceCallService.GetVenueStats:output_type -> restaurant.v1.VenueStats
+	11, // [11:17] is the sub-list for method output_type
+	5,  // [5:11] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_restaurant_v1_service_call_proto_init() }
@@ -794,7 +860,7 @@ func file_restaurant_v1_service_call_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_restaurant_v1_service_call_proto_rawDesc), len(file_restaurant_v1_service_call_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
