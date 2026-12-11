@@ -78,6 +78,18 @@ body { margin: 0; font-family: var(--font-ui); background: rgb(var(--bg)); color
 .tab svg { width: 24px; height: 24px; }
 .tab.on { color: rgb(var(--primary)); }
 
+/* manager dashboard */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
+.stat-grid-tight { padding-top: 0; }
+.stat { background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); border-radius: 16px; padding: 16px; }
+.stat-num { font-family: var(--font-display); font-weight: 600; font-size: 1.8rem; letter-spacing: -.02em; line-height: 1.1; }
+.stat-label { font-size: .78rem; color: rgb(var(--ink-soft)); margin-top: 3px; }
+.stat-sub { font-family: var(--font-mono); font-size: .66rem; color: rgb(var(--ink-faint)); margin-top: 5px; }
+.stat-accent .stat-num { color: rgb(var(--primary)); }
+.tstat { font-family: var(--font-mono); font-size: .68rem; color: rgb(var(--ink-soft)); white-space: nowrap; flex: none; }
+.bar { height: 6px; border-radius: 999px; background: rgb(var(--surface-2)); margin-top: 7px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: rgb(var(--primary)); border-radius: 999px; }
+
 .toast { position: fixed; left: 50%; bottom: 104px; transform: translateX(-50%); background: rgb(var(--ink)); color: rgb(var(--grouped));
   padding: 10px 16px; border-radius: 12px; font-size: .85rem; font-weight: 500; box-shadow: 0 10px 30px -8px rgb(0 0 0 / .4); z-index: 50; }
 

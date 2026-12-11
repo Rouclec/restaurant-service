@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createCall, VENUE, type ServiceCall } from './api'
+import { createCall, recordVisit, VENUE, type ServiceCall } from './api'
 
 type Phase = 'idle' | 'calling' | 'waiting' | 'accepted'
 
@@ -20,6 +20,11 @@ export default function CustomerScreen({ table }: { table: string }) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [waiter, setWaiter] = useState('')
   const callId = useRef<string | null>(null)
+
+  // Record a visit (scan) when the guest opens this table's page.
+  useEffect(() => {
+    void recordVisit('T' + num)
+  }, [num])
 
   // Listen for our own call being accepted.
   useEffect(() => {

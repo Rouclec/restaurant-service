@@ -52,3 +52,43 @@ export async function createCall(tableLabel: string): Promise<ServiceCall> {
     }),
   )
 }
+
+// A guest opening a table's page records a visit (scan).
+export async function recordVisit(tableLabel: string): Promise<void> {
+  await fetch(`/v1/venues/${VENUE}/visits`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ table_label: tableLabel }),
+  })
+}
+
+export type TableStat = { tableLabel: string; visits: number; calls: number }
+export type VenueStats = {
+  callsToday: number
+  callsWeek: number
+  servedWeek: number
+  openCalls: number
+  avgResponseSeconds: number
+  busiestHour: number
+  busiestHourCalls: number
+  topTables: TableStat[]
+}
+
+// protojson serializes int64 as strings, so coerce everything with Number().
+export async function getStats(): Promise<VenueStats> {
+  const d = await asJson(await fetch(`/v1/venues/${VENUE}/stats`))
+  return {
+    callsToday: Number(d.callsToday || 0),
+    callsWeek: Number(d.callsWeek || 0),
+    servedWeek: Number(d.servedWeek || 0),
+    openCalls: Number(d.openCalls || 0),
+    avgResponseSeconds: Number(d.avgResponseSeconds || 0),
+    busiestHour: Number(d.busiestHour ?? -1),
+    busiestHourCalls: Number(d.busiestHourCalls || 0),
+    topTables: (d.topTables || []).map((t: { tableLabel: string; visits: unknown; calls: unknown }) => ({
+      tableLabel: t.tableLabel,
+      visits: Number(t.visits || 0),
+      calls: Number(t.calls || 0),
+    })),
+  }
+}
