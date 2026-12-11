@@ -8,7 +8,8 @@ test('manager dashboard shows venue stats', async ({ page }) => {
   // The dashboard renders the aggregate stat cards.
   await page.goto('/manager')
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
-  await expect(page.getByText('Calls today')).toBeVisible()
+  await expect(page.getByText('Response rate')).toBeVisible()
+  await expect(page.getByText('Visits by table')).toBeVisible()
   await expect(page.getByText('Busiest tables', { exact: false })).toBeVisible()
-  await expect(page.locator('.stat-num')).toHaveCount(6)
+  await expect(page.locator('svg.gauge')).toBeVisible()
 })
